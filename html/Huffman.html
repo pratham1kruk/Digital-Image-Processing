@@ -1,0 +1,451 @@
+
+<!DOCTYPE html
+  PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html><head>
+      <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+   <!--
+This HTML was auto-generated from MATLAB code.
+To make changes, update the MATLAB code and republish this document.
+      --><title>Huffman</title><meta name="generator" content="MATLAB 9.10"><link rel="schema.DC" href="http://purl.org/dc/elements/1.1/"><meta name="DC.date" content="2026-01-26"><meta name="DC.source" content="Huffman.m"><style type="text/css">
+html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abbr,acronym,address,big,cite,code,del,dfn,em,font,img,ins,kbd,q,s,samp,small,strike,strong,tt,var,b,u,i,center,dl,dt,dd,ol,ul,li,fieldset,form,label,legend,table,caption,tbody,tfoot,thead,tr,th,td{margin:0;padding:0;border:0;outline:0;font-size:100%;vertical-align:baseline;background:transparent}body{line-height:1}ol,ul{list-style:none}blockquote,q{quotes:none}blockquote:before,blockquote:after,q:before,q:after{content:'';content:none}:focus{outine:0}ins{text-decoration:none}del{text-decoration:line-through}table{border-collapse:collapse;border-spacing:0}
+
+html { min-height:100%; margin-bottom:1px; }
+html body { height:100%; margin:0px; font-family:Arial, Helvetica, sans-serif; font-size:10px; color:#000; line-height:140%; background:#fff none; overflow-y:scroll; }
+html body td { vertical-align:top; text-align:left; }
+
+h1 { padding:0px; margin:0px 0px 25px; font-family:Arial, Helvetica, sans-serif; font-size:1.5em; color:#d55000; line-height:100%; font-weight:normal; }
+h2 { padding:0px; margin:0px 0px 8px; font-family:Arial, Helvetica, sans-serif; font-size:1.2em; color:#000; font-weight:bold; line-height:140%; border-bottom:1px solid #d6d4d4; display:block; }
+h3 { padding:0px; margin:0px 0px 5px; font-family:Arial, Helvetica, sans-serif; font-size:1.1em; color:#000; font-weight:bold; line-height:140%; }
+
+a { color:#005fce; text-decoration:none; }
+a:hover { color:#005fce; text-decoration:underline; }
+a:visited { color:#004aa0; text-decoration:none; }
+
+p { padding:0px; margin:0px 0px 20px; }
+img { padding:0px; margin:0px 0px 20px; border:none; }
+p img, pre img, tt img, li img, h1 img, h2 img { margin-bottom:0px; }
+
+ul { padding:0px; margin:0px 0px 20px 23px; list-style:square; }
+ul li { padding:0px; margin:0px 0px 7px 0px; }
+ul li ul { padding:5px 0px 0px; margin:0px 0px 7px 23px; }
+ul li ol li { list-style:decimal; }
+ol { padding:0px; margin:0px 0px 20px 0px; list-style:decimal; }
+ol li { padding:0px; margin:0px 0px 7px 23px; list-style-type:decimal; }
+ol li ol { padding:5px 0px 0px; margin:0px 0px 7px 0px; }
+ol li ol li { list-style-type:lower-alpha; }
+ol li ul { padding-top:7px; }
+ol li ul li { list-style:square; }
+
+.content { font-size:1.2em; line-height:140%; padding: 20px; }
+
+pre, code { font-size:12px; }
+tt { font-size: 1.2em; }
+pre { margin:0px 0px 20px; }
+pre.codeinput { padding:10px; border:1px solid #d3d3d3; background:#f7f7f7; }
+pre.codeoutput { padding:10px 11px; margin:0px 0px 20px; color:#4c4c4c; }
+pre.error { color:red; }
+
+@media print { pre.codeinput, pre.codeoutput { word-wrap:break-word; width:100%; } }
+
+span.keyword { color:#0000FF }
+span.comment { color:#228B22 }
+span.string { color:#A020F0 }
+span.untermstring { color:#B20000 }
+span.syscmd { color:#B28C00 }
+span.typesection { color:#A0522D }
+
+.footer { width:auto; padding:10px 0px; margin:25px 0px 0px; border-top:1px dotted #878787; font-size:0.8em; line-height:140%; font-style:italic; color:#878787; text-align:left; float:none; }
+.footer p { margin:0px; }
+.footer a { color:#878787; }
+.footer a:hover { color:#878787; text-decoration:underline; }
+.footer a:visited { color:#878787; }
+
+table th { padding:7px 5px; text-align:left; vertical-align:middle; border: 1px solid #d6d4d4; font-weight:bold; }
+table td { padding:7px 5px; text-align:left; vertical-align:top; border:1px solid #d6d4d4; }
+
+
+
+
+
+  </style></head><body><div class="content"><pre class="codeinput">clc;
+clear <span class="string">all</span>;
+close <span class="string">all</span>;
+
+<span class="comment">% Read grayscale image</span>
+img = imread(<span class="string">'cameraman.tif'</span>);
+img_vec = img(:);
+
+<span class="comment">% Find symbols and frequencies</span>
+symbols = unique(img_vec);
+freq = zeros(length(symbols),1);
+
+<span class="keyword">for</span> i = 1:length(symbols)
+    freq(i) = sum(img_vec == symbols(i));
+<span class="keyword">end</span>
+
+<span class="comment">% Probability of symbols</span>
+prob = freq / sum(freq);
+
+<span class="comment">% Keep original for plotting</span>
+symbols_orig = symbols;
+prob_orig = prob;
+
+<span class="comment">% HUFFMAN CODING</span>
+
+<span class="comment">% Create Huffman dictionary (built-in, but logic is Huffman)</span>
+dict = huffmandict(symbols, prob);
+
+<span class="comment">% Display Huffman codes</span>
+disp(<span class="string">'Symbol   Probability   Huffman Code'</span>);
+<span class="keyword">for</span> i = 1:length(dict)
+    fprintf(<span class="string">'%5d     %.5f      %s\n'</span>, <span class="keyword">...</span>
+        dict{i,1}, prob(symbols == dict{i,1}), num2str(dict{i,2}));
+<span class="keyword">end</span>
+
+<span class="comment">% Average code length</span>
+Lavg = 0;
+<span class="keyword">for</span> i = 1:length(dict)
+    p = prob(symbols == dict{i,1});
+    Lavg = Lavg + p * length(dict{i,2});
+<span class="keyword">end</span>
+
+<span class="comment">% Entropy</span>
+H = -sum(prob .* log2(prob));
+
+fprintf(<span class="string">'\nEntropy = %.4f bits/symbol\n'</span>, H);
+fprintf(<span class="string">'Average Code Length (Huffman) = %.4f bits/symbol\n'</span>, Lavg);
+
+
+figure;
+
+<span class="comment">% Original Image</span>
+subplot(1,2,1);
+imshow(img);
+title(<span class="string">'Original Grayscale Image'</span>);
+
+<span class="comment">% Probability Distribution (clean &#8211; no markers)</span>
+subplot(1,2,2);
+stem(symbols_orig, prob_orig, <span class="string">'Marker'</span>, <span class="string">'none'</span>);
+xlabel(<span class="string">'Pixel Intensity'</span>);
+ylabel(<span class="string">'Probability'</span>);
+title(<span class="string">'Probability Distribution of Pixel Values'</span>);
+grid <span class="string">on</span>;
+</pre><pre class="codeoutput">Symbol   Probability   Huffman Code
+    7     0.00006      0  1  1  1  0  1  1  1  1  1  1  0  1  1
+    8     0.00645      1  0  1  0  0  1  1
+    9     0.02254      1  1  1  1  0
+   10     0.01921      0  0  1  1  0  1
+   11     0.01793      0  1  0  1  0  0
+   12     0.02222      1  1  1  1  1
+   13     0.02333      1  1  0  1  1
+   14     0.02571      1  0  1  0  1
+   15     0.02042      0  0  0  1  1  1
+   16     0.01477      1  0  0  0  0  0
+   17     0.00719      1  0  0  0  1  0  1
+   18     0.00398      0  1  1  1  0  1  1  0
+   19     0.00285      1  1  1  0  1  1  0  0
+   20     0.00258      0  0  0  1  0  1  0  1  0
+   21     0.00214      0  1  0  1  1  1  1  1  0
+   22     0.00163      1  0  1  0  0  1  0  1  1
+   23     0.00166      1  0  1  0  0  1  0  0  0
+   24     0.00159      1  0  1  1  0  0  1  1  1
+   25     0.00146      1  1  0  1  0  1  0  1  1
+   26     0.00151      1  1  0  0  1  0  0  0  0
+   27     0.00174      1  0  0  1  1  0  0  1  0
+   28     0.00131      0  0  0  1  0  0  1  0  1  1
+   29     0.00165      1  0  1  0  0  1  0  1  0
+   30     0.00139      1  1  1  0  1  1  1  1  1
+   31     0.00116      0  0  1  1  1  0  1  0  1  1
+   32     0.00151      1  1  0  0  0  1  0  1  1
+   33     0.00140      1  1  1  0  1  1  0  1  1
+   34     0.00127      0  0  1  0  1  0  1  0  0  0
+   35     0.00160      1  0  1  1  0  0  1  0  1
+   36     0.00130      0  0  0  1  0  1  0  1  1  0
+   37     0.00153      1  1  0  0  0  1  0  0  1
+   38     0.00150      1  1  0  1  0  1  0  0  0
+   39     0.00148      1  1  0  1  0  1  0  1  0
+   40     0.00124      0  0  1  0  1  0  1  0  1  0
+   41     0.00131      0  0  0  1  0  0  1  0  1  0
+   42     0.00122      0  0  1  1  1  0  0  0  0  1
+   43     0.00162      1  0  1  1  0  0  1  0  0
+   44     0.00104      0  1  1  0  1  1  0  0  1  0
+   45     0.00090      1  0  0  0  1  1  0  0  0  0
+   46     0.00110      0  1  0  1  1  0  0  0  1  0
+   47     0.00117      0  0  1  1  1  0  0  0  1  1
+   48     0.00099      0  1  1  1  0  1  1  1  0  1
+   49     0.00107      0  1  0  1  1  1  1  1  1  1
+   50     0.00093      1  0  0  0  1  0  0  0  1  0
+   51     0.00102      0  1  1  0  1  1  0  1  0  1
+   52     0.00076      1  1  0  0  1  0  0  0  1  0
+   53     0.00098      0  1  1  1  0  1  1  1  1  0
+   54     0.00113      0  0  1  1  1  0  1  1  1  1
+   55     0.00102      0  1  1  0  1  1  0  1  0  0
+   56     0.00090      1  0  0  0  1  0  0  0  1  1
+   57     0.00107      0  1  0  1  1  1  1  1  1  0
+   58     0.00130      0  0  0  1  0  0  1  1  1  1
+   59     0.00122      0  0  1  1  1  0  0  0  0  0
+   60     0.00104      0  1  1  0  0  1  0  1  1  1
+   61     0.00110      0  1  0  0  1  1  1  1  0  1
+   62     0.00113      0  0  1  1  1  0  1  1  1  0
+   63     0.00131      0  0  0  1  0  0  1  1  0  1
+   64     0.00133      0  0  0  1  0  0  1  0  0  1
+   65     0.00116      0  0  1  1  1  0  1  0  1  0
+   66     0.00102      0  1  1  0  1  1  0  1  1  1
+   67     0.00093      1  0  0  0  1  0  0  0  0  1
+   68     0.00102      0  1  1  0  1  1  0  1  1  0
+   69     0.00095      1  0  0  0  1  0  0  0  0  0
+   70     0.00066      0  0  0  1  0  0  1  1  1  0  1
+   71     0.00087      1  0  0  1  1  0  0  1  1  0
+   72     0.00084      1  0  1  0  0  1  0  0  1  0
+   73     0.00066      0  0  0  1  0  0  1  1  1  0  0
+   74     0.00102      0  1  1  0  1  1  0  0  1  1
+   75     0.00079      1  0  1  1  1  0  1  0  1  1
+   76     0.00081      1  0  1  1  0  0  1  1  0  0
+   77     0.00055      0  1  0  0  1  1  1  1  0  0  1
+   78     0.00072      1  1  1  0  1  1  1  1  0  0
+   79     0.00079      1  0  1  1  1  0  1  0  1  0
+   80     0.00076      1  1  0  0  0  1  0  1  0  1
+   81     0.00069      0  0  0  0  0  1  1  1  1  0  0
+   82     0.00098      0  1  1  1  1  0  1  0  0  1
+   83     0.00079      1  0  1  1  0  0  1  1  0  1
+   84     0.00104      0  1  1  0  0  1  0  1  1  0
+   85     0.00105      0  1  1  0  0  1  0  1  0  0
+   86     0.00098      0  1  1  1  1  0  1  0  0  0
+   87     0.00084      1  0  0  1  1  0  1  1  0  1
+   88     0.00125      0  0  1  0  1  0  1  0  0  1
+   89     0.00140      1  1  1  0  1  1  0  1  0
+   90     0.00134      0  0  0  0  0  1  1  1  1  1
+   91     0.00114      0  0  1  1  1  0  1  1  0  1
+   92     0.00168      1  0  0  1  1  0  1  1  1
+   93     0.00119      0  0  1  1  1  0  0  0  1  0
+   94     0.00154      1  1  0  0  0  1  0  0  0
+   95     0.00131      0  0  0  1  0  0  1  1  0  0
+   96     0.00177      1  0  0  0  1  1  0  0  1
+   97     0.00206      0  1  1  0  1  1  0  0  0
+   98     0.00220      0  1  0  1  1  0  0  0  0
+   99     0.00221      0  1  0  0  1  1  1  1  1
+  100     0.00275      0  0  0  0  0  1  0  1  0
+  101     0.00235      0  0  1  1  1  0  1  0  0
+  102     0.00273      0  0  0  0  0  1  1  1  0
+  103     0.00273      0  0  0  0  0  1  0  1  1
+  104     0.00352      1  0  0  1  1  0  0  0
+  105     0.00310      1  0  1  1  1  0  1  1
+  106     0.00299      1  1  0  0  1  0  0  1
+  107     0.00343      1  0  0  1  1  0  1  0
+  108     0.00374      0  1  1  1  1  0  1  1
+  109     0.00360      1  0  0  0  1  0  0  1
+  110     0.00406      0  1  1  1  0  0  0  1
+  111     0.00406      0  1  1  1  0  0  0  0
+  112     0.00421      0  1  1  0  0  1  0  0
+  113     0.00468      0  0  1  1  1  0  0  1
+  114     0.00452      0  1  0  0  1  1  0  1
+  115     0.00435      0  1  0  1  1  0  0  1
+  116     0.00433      0  1  0  1  1  1  1  0
+  117     0.00450      0  1  0  0  1  1  1  0
+  118     0.00452      0  1  0  0  1  1  0  0
+  119     0.00505      0  0  1  0  1  0  0  0
+  120     0.00497      0  0  1  0  1  0  1  1
+  121     0.00519      0  0  0  1  0  1  0  0
+  122     0.00536      0  0  0  0  1  1  1  1
+  123     0.00536      0  0  0  0  1  1  1  0
+  124     0.00549      0  0  0  0  0  0  1  1
+  125     0.00548      0  0  0  0  0  1  0  0
+  126     0.00626      1  0  1  1  1  1  0
+  127     0.00571      1  1  1  0  0  1  1
+  128     0.00597      1  1  0  0  1  0  1
+  129     0.00636      1  0  1  1  0  1  1
+  130     0.00662      1  0  1  0  0  0  1
+  131     0.00636      1  0  1  1  0  1  0
+  132     0.00642      1  0  1  1  0  0  0
+  133     0.00621      1  0  1  1  1  1  1
+  134     0.00629      1  0  1  1  1  0  0
+  135     0.00574      1  1  1  0  0  0  1
+  136     0.00557      0  0  0  0  0  0  1  0
+  137     0.00620      1  1  0  0  0  0  0
+  138     0.00578      1  1  0  1  0  1  1
+  139     0.00539      0  0  0  0  1  0  0  1
+  140     0.00540      0  0  0  0  1  0  0  0
+  141     0.00545      0  0  0  0  0  1  1  0
+  142     0.00572      1  1  1  0  0  1  0
+  143     0.00575      1  1  1  0  0  0  0
+  144     0.00616      1  1  0  0  0  0  1
+  145     0.00604      1  1  0  0  0  1  1
+  146     0.00706      1  0  0  0  1  1  1
+  147     0.00800      0  1  1  1  0  1  0
+  148     0.00800      0  1  1  1  0  0  1
+  149     0.00789      0  1  1  1  1  0  0
+  150     0.00917      0  1  0  0  0  1  0
+  151     0.00868      0  1  0  1  1  0  1
+  152     0.00864      0  1  0  1  1  1  0
+  153     0.00835      0  1  1  0  0  1  1
+  154     0.00818      0  1  1  0  1  1  1
+  155     0.01012      0  0  1  0  0  1  1
+  156     0.00911      0  1  0  0  0  1  1
+  157     0.01019      0  0  1  0  0  1  0
+  158     0.01135      1  1  1  0  1  0
+  159     0.01180      1  1  0  1  0  0
+  160     0.01373      1  0  0  1  1  1
+  161     0.01398      1  0  0  1  0  1
+  162     0.01863      0  0  1  1  1  1
+  163     0.01791      0  1  0  1  0  1
+  164     0.01840      0  1  0  0  0  0
+  165     0.01811      0  1  0  0  1  0
+  166     0.01685      0  1  1  0  0  0
+  167     0.01462      1  0  0  0  0  1
+  168     0.01517      0  1  1  1  1  1
+  169     0.01410      1  0  0  1  0  0
+  170     0.01187      1  1  0  0  1  1
+  171     0.01112      0  0  0  0  0  0  0
+  172     0.01074      0  0  0  0  1  1  0
+  173     0.01028      0  0  0  1  1  0  0
+  174     0.01021      0  0  0  1  1  0  1
+  175     0.00964      0  0  1  1  0  0  0
+  176     0.01019      0  0  1  0  0  0  1
+  177     0.01019      0  0  1  0  0  0  0
+  178     0.01053      0  0  0  1  0  0  0
+  179     0.00963      0  0  1  1  0  0  1
+  180     0.01031      0  0  0  1  0  1  1
+  181     0.01077      0  0  0  0  1  0  1
+  182     0.00969      0  0  1  0  1  1  1
+  183     0.00975      0  0  1  0  1  1  0
+  184     0.00822      0  1  1  0  1  0  1
+  185     0.00832      0  1  1  0  1  0  0
+  186     0.00670      1  0  1  0  0  0  0
+  187     0.00504      0  0  1  0  1  0  0  1
+  188     0.00354      1  0  0  0  1  1  0  1
+  189     0.00279      1  1  1  0  1  1  1  0
+  190     0.00194      0  1  1  1  1  0  1  0  1
+  191     0.00114      0  0  1  1  1  0  1  1  0  0
+  192     0.00127      0  0  0  1  0  1  0  1  1  1
+  193     0.00075      1  1  0  1  0  1  0  0  1  0
+  194     0.00076      1  1  0  0  0  1  0  1  0  0
+  195     0.00075      1  1  0  0  1  0  0  0  1  1
+  196     0.00069      1  1  1  0  1  1  1  1  0  1
+  197     0.00053      0  1  1  0  0  1  0  1  0  1  0
+  198     0.00043      1  0  0  1  1  0  1  1  0  0  0
+  199     0.00052      0  1  1  0  0  1  0  1  0  1  1
+  200     0.00050      0  1  1  1  0  1  1  1  0  0  1
+  201     0.00029      0  0  1  0  1  0  1  0  1  1  1  1
+  202     0.00038      1  1  0  1  0  1  0  0  1  1  0
+  203     0.00044      1  0  0  0  1  1  0  0  0  1  0
+  204     0.00027      0  1  0  1  1  0  0  0  1  1  1  1
+  205     0.00040      1  0  1  1  1  0  1  0  0  1  1
+  206     0.00026      0  1  1  1  0  1  1  1  1  1  0  0
+  207     0.00034      0  0  0  1  0  0  1  0  0  0  0  0
+  208     0.00029      0  0  1  0  1  0  1  0  1  1  1  0
+  209     0.00032      0  0  1  0  1  0  1  0  1  1  0  1
+  210     0.00029      0  1  0  0  1  1  1  1  0  0  0  1
+  211     0.00017      0  0  0  1  0  0  1  0  0  0  0  1  0
+  212     0.00020      1  0  1  1  1  0  1  0  0  0  0  0
+  213     0.00040      1  0  1  1  1  0  1  0  0  1  0
+  214     0.00037      1  1  0  1  0  1  0  0  1  1  1
+  215     0.00027      0  1  0  1  1  0  0  0  1  1  1  0
+  216     0.00021      1  0  0  1  1  0  1  1  0  0  1  0
+  217     0.00012      0  1  1  1  0  1  1  1  1  1  1  0  0
+  218     0.00014      0  1  0  1  1  0  0  0  1  1  0  0  1
+  219     0.00014      0  1  0  1  1  0  0  0  1  1  0  0  0
+  220     0.00021      1  0  0  1  1  0  0  1  1  1  0  1
+  221     0.00023      1  0  0  0  1  1  0  0  0  1  1  0
+  222     0.00024      0  1  1  1  0  1  1  1  1  1  0  1
+  223     0.00029      0  1  0  0  1  1  1  1  0  0  0  0
+  224     0.00021      1  0  0  1  1  0  0  1  1  1  0  0
+  225     0.00034      0  0  0  1  0  0  1  0  0  0  1  1
+  226     0.00021      1  0  0  1  1  0  0  1  1  1  1  1
+  227     0.00020      1  0  1  1  1  0  1  0  0  0  1  1
+  228     0.00021      1  0  0  1  1  0  0  1  1  1  1  0
+  229     0.00023      0  1  1  1  0  1  1  1  1  1  1  1
+  230     0.00021      1  0  1  0  0  1  0  0  1  1  0  1
+  231     0.00017      0  0  1  0  1  0  1  0  1  1  0  0  1
+  232     0.00014      0  1  0  1  1  0  0  0  1  1  0  1  1
+  233     0.00026      0  1  1  1  0  1  1  1  0  0  0  1
+  234     0.00014      0  1  0  1  1  0  0  0  1  1  0  1  0
+  235     0.00021      1  0  1  0  0  1  0  0  1  1  0  0
+  236     0.00026      0  1  1  1  0  1  1  1  0  0  0  0
+  237     0.00017      0  0  1  0  1  0  1  0  1  1  0  0  0
+  238     0.00040      1  0  1  0  0  1  0  0  1  1  1
+  239     0.00034      0  0  0  1  0  0  1  0  0  0  1  0
+  240     0.00034      0  0  0  0  0  1  1  1  1  0  1  1
+  241     0.00021      1  0  0  0  1  1  0  0  0  1  1  1
+  242     0.00017      0  0  0  0  0  1  1  1  1  0  1  0  1
+  243     0.00009      1  0  1  1  1  0  1  0  0  0  0  1  1
+  244     0.00011      1  0  1  1  1  0  1  0  0  0  0  1  0
+  245     0.00003      0  0  0  1  0  0  1  0  0  0  0  1  1  0  1  0
+  246     0.00006      0  1  1  1  0  1  1  1  1  1  1  0  1  0
+  247     0.00011      1  0  0  1  1  0  1  1  0  0  1  1  1
+  248     0.00011      1  0  0  1  1  0  1  1  0  0  1  1  0
+  249     0.00018      0  0  0  0  0  1  1  1  1  0  1  0  0
+  250     0.00020      1  0  1  1  1  0  1  0  0  0  1  0
+  251     0.00008      0  0  0  1  0  0  1  0  0  0  0  1  1  1
+  252     0.00005      0  0  0  1  0  0  1  0  0  0  0  1  1  0  0
+  253     0.00002      0  0  0  1  0  0  1  0  0  0  0  1  1  0  1  1
+
+Entropy = 7.0097 bits/symbol
+Average Code Length (Huffman) = 7.0448 bits/symbol
+</pre><img vspace="5" hspace="5" src="Huffman_01.png" alt=""> <p class="footer"><br><a href="https://www.mathworks.com/products/matlab/">Published with MATLAB&reg; R2021a</a><br></p></div><!--
+##### SOURCE BEGIN #####
+clc;
+clear all;
+close all;
+
+% Read grayscale image
+img = imread('cameraman.tif');
+img_vec = img(:);
+
+% Find symbols and frequencies
+symbols = unique(img_vec);
+freq = zeros(length(symbols),1);
+
+for i = 1:length(symbols)
+    freq(i) = sum(img_vec == symbols(i));
+end
+
+% Probability of symbols
+prob = freq / sum(freq);
+
+% Keep original for plotting
+symbols_orig = symbols;
+prob_orig = prob;
+
+% HUFFMAN CODING
+
+% Create Huffman dictionary (built-in, but logic is Huffman)
+dict = huffmandict(symbols, prob);
+
+% Display Huffman codes
+disp('Symbol   Probability   Huffman Code');
+for i = 1:length(dict)
+    fprintf('%5d     %.5f      %s\n', ...
+        dict{i,1}, prob(symbols == dict{i,1}), num2str(dict{i,2}));
+end
+
+% Average code length
+Lavg = 0;
+for i = 1:length(dict)
+    p = prob(symbols == dict{i,1});
+    Lavg = Lavg + p * length(dict{i,2});
+end
+
+% Entropy
+H = -sum(prob .* log2(prob));
+
+fprintf('\nEntropy = %.4f bits/symbol\n', H);
+fprintf('Average Code Length (Huffman) = %.4f bits/symbol\n', Lavg);
+
+
+figure;
+
+% Original Image
+subplot(1,2,1);
+imshow(img);
+title('Original Grayscale Image');
+
+% Probability Distribution (clean – no markers)
+subplot(1,2,2);
+stem(symbols_orig, prob_orig, 'Marker', 'none');
+xlabel('Pixel Intensity');
+ylabel('Probability');
+title('Probability Distribution of Pixel Values');
+grid on;
+
+##### SOURCE END #####
+--></body></html>
