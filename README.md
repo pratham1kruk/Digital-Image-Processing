@@ -31,5 +31,3 @@ Digital Image Processing (DIP) is a fundamental subject in the ECE IoT program t
 Python scripts replicate MATLAB functionalities and provide alternative implementations for learning purposes.
 
 ---
-
-*Happy Le
